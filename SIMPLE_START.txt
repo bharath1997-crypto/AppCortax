@@ -1,0 +1,191 @@
+================================================================================
+                    SIMPLE MANUAL SETUP - COPY & PASTE
+================================================================================
+
+Follow these steps IN ORDER. Copy and paste each command.
+
+================================================================================
+STEP 1: CHECK WHAT YOU HAVE
+================================================================================
+
+Run this:
+
+    node --version
+
+Should show: v18 or higher ✅
+
+
+================================================================================
+STEP 2: DO YOU HAVE POSTGRESQL?
+================================================================================
+
+Run this:
+
+    Get-Service postgresql*
+
+If you see a service ✅ - Go to STEP 3
+If you get an error ❌ - Download from: https://www.postgresql.org/download/windows/
+
+
+================================================================================
+STEP 3: DO YOU HAVE REDIS?
+================================================================================
+
+Run this:
+
+    redis-server --version
+
+If you see a version ✅ - Go to STEP 4
+If you get an error ❌ - See options below:
+
+OPTION A (Easiest): Use Chocolatey
+    choco install redis-64
+
+OPTION B: Download from here and extract:
+    https://github.com/microsoftarchive/redis/releases
+
+OPTION C: Skip Redis for now (some features won't work but API will)
+
+
+================================================================================
+STEP 4: START REDIS (Keep terminal open!)
+================================================================================
+
+Run this in a NEW terminal:
+
+    redis-server
+
+Leave this terminal OPEN! Redis must keep running.
+
+
+================================================================================
+STEP 5: CREATE DATABASE
+================================================================================
+
+Run this:
+
+    createdb -U postgres appcortex
+
+If it asks for password, enter your PostgreSQL password.
+
+If that doesn't work, try:
+
+    psql -U postgres
+    (enter password)
+    CREATE DATABASE appcortex;
+    \q
+
+
+================================================================================
+STEP 6: CREATE .ENV FILE
+================================================================================
+
+Navigate to project:
+
+    cd C:\Users\bhara\Projects\appcortex\appcortex-backend
+
+Create a file named ".env" with this content:
+
+DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/appcortex
+NODE_ENV=development
+PORT=5000
+REDIS_URL=redis://localhost:6379
+JWT_SECRET=dev-secret-key
+LOG_LEVEL=debug
+CORS_ORIGIN=http://localhost:3000
+SCRAPER_RATE_LIMIT_DELAY_MS=2000
+SCRAPER_MAX_RETRIES=3
+WORKER_CONCURRENCY=5
+
+⚠️ REPLACE "YOUR_PASSWORD" with your actual PostgreSQL password!
+
+
+================================================================================
+STEP 7: RUN MIGRATIONS
+================================================================================
+
+Run this:
+
+    npm run db:migrate
+
+Should see: "Migrations completed successfully" ✅
+
+
+================================================================================
+STEP 8: START THE SERVER
+================================================================================
+
+Run this:
+
+    npm run dev
+
+Should see: "Server running on port 5000" ✅
+
+
+================================================================================
+STEP 9: TEST IT (in a NEW terminal)
+================================================================================
+
+Run this:
+
+    curl http://localhost:5000/health/ping
+
+Should see:
+
+    {"success":true,"message":"pong","timestamp":"..."}
+
+🎉 SUCCESS! Your server is running!
+
+
+================================================================================
+QUICK TROUBLESHOOTING
+================================================================================
+
+❌ "Cannot connect to database"
+   → Check PostgreSQL password in .env file
+   → Make sure PostgreSQL service is running
+
+❌ "Cannot connect to Redis"  
+   → Make sure redis-server is running in another terminal
+
+❌ "Port 5000 in use"
+   → Run: netstat -ano | findstr :5000
+   → Then: taskkill /PID <number> /F
+
+❌ "Module not found"
+   → Run: npm install
+
+
+================================================================================
+WHAT SHOULD BE RUNNING
+================================================================================
+
+You need these terminals open:
+
+Terminal 1: redis-server (keep running)
+Terminal 2: npm run dev (keep running)  
+Terminal 3: For testing commands
+
+
+================================================================================
+NEXT STEPS
+================================================================================
+
+Try these commands (in a new terminal):
+
+# List apps
+curl http://localhost:5000/api/v1/apps
+
+# Create scraping job
+curl -X POST http://localhost:5000/api/v1/scraper/start -H "Content-Type: application/json" -Body '{"store":"google_play","jobType":"top_apps","region":"US"}'
+
+# Check job status
+curl http://localhost:5000/api/v1/scraper/jobs
+
+
+================================================================================
+
+For detailed help, see: MANUAL_SETUP_STEPS.md
+
+================================================================================
+
