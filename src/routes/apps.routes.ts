@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { db, apps, appAnalytics } from '../database';
-import { eq, and, desc, asc, count, sql } from 'drizzle-orm';
+import { eq, and, desc, asc, count, sql, type AnyColumn } from 'drizzle-orm';
 import { asyncHandler, NotFoundError, validateQuery, validateParams } from '../middleware';
 import { z } from 'zod';
 import { logRequest } from '../utils/logger';
@@ -68,8 +68,15 @@ router.get(
     const limitNum = parseInt(limit as string, 10);
     const offset = (pageNum - 1) * limitNum;
 
-    // Apply sorting
-    const sortColumn = apps[sort as keyof typeof apps];
+    // Apply sorting (map query keys to actual column refs)
+    const sortMap: Record<string, AnyColumn> = {
+      created_at: apps.createdAt,
+      name: apps.name,
+      rating: apps.rating,
+      review_count: apps.reviewCount,
+    };
+    const sortKey = typeof sort === 'string' ? sort : 'created_at';
+    const sortColumn = sortMap[sortKey] || apps.createdAt;
     const orderByClause = order === 'asc' ? asc(sortColumn) : desc(sortColumn);
     query = query.where(conditions.length > 0 ? and(...conditions) : undefined);
     query = query.orderBy(orderByClause).limit(limitNum).offset(offset);

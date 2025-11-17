@@ -30,11 +30,11 @@ export interface AppData {
 
 export abstract class BaseScraper {
   protected region: string;
-  protected rateLimitDelay: number;
+  protected rateLimitDelayMs: number;
 
   constructor(region: string = 'US') {
     this.region = region;
-    this.rateLimitDelay = config.scraper.rateLimitDelayMs;
+    this.rateLimitDelayMs = config.scraper.rateLimitDelayMs;
   }
 
   // Abstract methods that must be implemented
@@ -43,8 +43,8 @@ export abstract class BaseScraper {
   abstract searchApps(query: string, limit?: number): Promise<AppData[]>;
 
   // Utility methods
-  protected async rateLimitDelay(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve, this.rateLimitDelay));
+  protected async waitRateLimit(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, this.rateLimitDelayMs));
   }
 
   protected async retry<T>(

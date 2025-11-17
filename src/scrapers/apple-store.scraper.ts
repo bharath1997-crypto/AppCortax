@@ -9,7 +9,7 @@ export class AppleStoreScraper extends BaseScraper {
   }
 
   async scrapeApp(id: string): Promise<AppData> {
-    await this.rateLimitDelay();
+    await this.waitRateLimit();
 
     const url = `${this.baseUrl}/lookup?id=${id}&country=${this.region}`;
     this.log('scraping_app', { appId: id, url });
@@ -41,7 +41,7 @@ export class AppleStoreScraper extends BaseScraper {
   }
 
   async scrapeTopApps(category?: string, limit: number = 100): Promise<AppData[]> {
-    await this.rateLimitDelay();
+    await this.waitRateLimit();
 
     // Apple's RSS feed for top apps
     let url = `${this.baseUrl}/rss/topfreeapplications/limit=${limit}/json`;
@@ -69,7 +69,7 @@ export class AppleStoreScraper extends BaseScraper {
           if (idMatch) {
             const app = await this.scrapeApp(idMatch);
             apps.push(app);
-            await this.rateLimitDelay(); // Rate limit between apps
+            await this.waitRateLimit(); // Rate limit between apps
           }
         } catch (error) {
           this.log('app_scrape_failed', { entry, error: error instanceof Error ? error.message : String(error) });
@@ -85,7 +85,7 @@ export class AppleStoreScraper extends BaseScraper {
   }
 
   async searchApps(query: string, limit: number = 20): Promise<AppData[]> {
-    await this.rateLimitDelay();
+    await this.waitRateLimit();
 
     const url = `${this.baseUrl}/search?term=${encodeURIComponent(query)}&country=${this.region}&entity=software&limit=${limit}`;
     this.log('searching_apps', { query, limit, url });

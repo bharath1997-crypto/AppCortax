@@ -7,6 +7,7 @@ import routes from './routes';
 import { errorHandler, notFoundHandler, apiLimiter } from './middleware';
 import { logger } from './utils/logger';
 import { logRequest } from './utils/logger';
+import { loadPlugins, initializePlugins, cleanupPlugins } from './plugins/loader';
 
 const app: Express = express();
 
@@ -72,30 +73,47 @@ app.use(notFoundHandler);
 // Error handler (must be last)
 app.use(errorHandler);
 
-// Start server
-const server = app.listen(config.port, () => {
-  logger.info(`Server running on port ${config.port}`, {
-    environment: config.nodeEnv,
-    port: config.port,
-  });
-});
+// Initialize plugins before starting server
+async function startServer() {
+  try {
+    // Load and initialize plugins
+    await loadPlugins();
+    await initializePlugins();
+    
+    // Start server
+    const server = app.listen(config.port, () => {
+      logger.info(`Server running on port ${config.port}`, {
+        environment: config.nodeEnv,
+        port: config.port,
+      });
+    });
 
-// Graceful shutdown
-process.on('SIGTERM', () => {
-  logger.info('SIGTERM received, shutting down gracefully');
-  server.close(() => {
-    logger.info('Process terminated');
-    process.exit(0);
-  });
-});
+    // Graceful shutdown
+    const shutdown = async () => {
+      logger.info('Shutdown signal received, shutting down gracefully');
+      
+      // Cleanup plugins
+      await cleanupPlugins();
+      
+      // Close server
+      server.close(() => {
+        logger.info('Process terminated');
+        process.exit(0);
+      });
+    };
 
-process.on('SIGINT', () => {
-  logger.info('SIGINT received, shutting down gracefully');
-  server.close(() => {
-    logger.info('Process terminated');
-    process.exit(0);
-  });
-});
+    process.on('SIGTERM', shutdown);
+    process.on('SIGINT', shutdown);
+  } catch (error) {
+    logger.error('Failed to start server', {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    process.exit(1);
+  }
+}
+
+// Start the server
+startServer();
 
 export default app;
 

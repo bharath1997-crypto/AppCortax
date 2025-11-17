@@ -75,7 +75,7 @@ services:
       dockerfile: Dockerfile
     container_name: appcortex-worker
     restart: unless-stopped
-    command: node dist/workers/scraper.worker.js
+    command: npx tsx src/workers/scraper.worker.ts
     environment:
       NODE_ENV: ${NODE_ENV:-development}
       DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@postgres:5432/${DB_NAME:-appcortex}

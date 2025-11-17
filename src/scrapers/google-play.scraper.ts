@@ -11,7 +11,7 @@ export class GooglePlayScraper extends BaseScraper {
   }
 
   async scrapeApp(id: string): Promise<AppData> {
-    await this.rateLimitDelay();
+    await this.waitRateLimit();
 
     const url = `${this.baseUrl}/details?id=${id}&hl=${this.region.toLowerCase()}`;
     this.log('scraping_app', { appId: id, url });
@@ -40,7 +40,7 @@ export class GooglePlayScraper extends BaseScraper {
   }
 
   async scrapeTopApps(category?: string, limit: number = 100): Promise<AppData[]> {
-    await this.rateLimitDelay();
+    await this.waitRateLimit();
 
     let url = `${this.baseUrl}/collection/top?hl=${this.region.toLowerCase()}`;
     if (category) {
@@ -80,7 +80,7 @@ export class GooglePlayScraper extends BaseScraper {
         try {
           const app = await this.scrapeApp(appId);
           apps.push(app);
-          await this.rateLimitDelay(); // Rate limit between apps
+          await this.waitRateLimit(); // Rate limit between apps
         } catch (error) {
           this.log('app_scrape_failed', { appId, error: error instanceof Error ? error.message : String(error) });
         }
@@ -95,7 +95,7 @@ export class GooglePlayScraper extends BaseScraper {
   }
 
   async searchApps(query: string, limit: number = 20): Promise<AppData[]> {
-    await this.rateLimitDelay();
+    await this.waitRateLimit();
 
     const url = `${this.baseUrl}/search?q=${encodeURIComponent(query)}&hl=${this.region.toLowerCase()}`;
     this.log('searching_apps', { query, limit, url });
@@ -128,7 +128,7 @@ export class GooglePlayScraper extends BaseScraper {
         try {
           const app = await this.scrapeApp(appId);
           apps.push(app);
-          await this.rateLimitDelay();
+          await this.waitRateLimit();
         } catch (error) {
           this.log('search_app_failed', { appId, error: error instanceof Error ? error.message : String(error) });
         }
